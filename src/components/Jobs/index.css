@@ -1,0 +1,39 @@
+.bg-successful-container {
+  display: flex;
+  background-color: #000000;
+  color: #ffffff;
+  padding: 30px;
+}
+.bg-profile-card{
+  background-image:url('https://assets.ccbp.in/frontend/react-js/profile-bg.png');
+  background-size:cover;
+  
+}
+
+.jobs-inputEl {
+  width: 30%;
+  height: 25px;
+  margin-left: 35px;
+  background-color: transparent;
+  border: 1px solid #2c364c;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.jobs-apl-card {
+}
+.searchIcon {
+  background-color: #272727;
+  color: #ffffff;
+  border: 1px solid #64748b;
+  border-left: none;
+  width: 35px;
+  height: 25px;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+.icon-btn {
+  background-color: transparent;
+}
+.ul-jobs-cardList {
+  list-style: none;
+}

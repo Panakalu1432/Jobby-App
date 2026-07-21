@@ -1,0 +1,38 @@
+.jobDel-link {
+  text-decoration: none;
+}
+.jobDel-card {
+  text-decoration: none;
+  background-color: #272727;
+  color: #ffffff;
+  padding: 30px;
+  margin-bottom: 15px;
+  border-radius: 10px;
+  
+}
+.jobDel-profile-container {
+  display: flex;
+  align-items: center;
+}
+.jobDel-profile-rating {
+  display: flex;
+  align-items: center;
+  padding-left: 7px;
+}
+.jobDel-profile {
+  width: 80px;
+  height: 80px;
+  margin-right: 20px;
+}
+.jobDel-title {
+  font-size: 20px;
+}
+.jobDel-fav-icon {
+  color: #fbbf24;
+  font-size: 25px;
+}
+
+.jobDel-location-card {
+  display: flex;
+  justify-content: space-between;
+}

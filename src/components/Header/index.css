@@ -1,0 +1,22 @@
+.header-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #272727;
+  padding-left: 25px;
+  padding-right: 25px;
+}
+
+.home-header-img {
+  width: 100px;
+}
+.home-content-card {
+  list-style: none;
+  display: flex;
+}
+.header-content {
+  text-decoration: none;
+  color: #ffffff;
+  margin-right: 15px;
+}
