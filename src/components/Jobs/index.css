@@ -41,9 +41,8 @@
   position: sticky;
   top: 80px;
   height: calc(100vh - 80px);
-  overflow-y: auto; 
+  overflow-y: auto;
 }
-
 
 .sidebar-container::-webkit-scrollbar {
   display: none;
