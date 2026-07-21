@@ -4,10 +4,9 @@
   color: #ffffff;
   padding: 30px;
 }
-.bg-profile-card{
-  background-image:url('https://assets.ccbp.in/frontend/react-js/profile-bg.png');
-  background-size:cover;
-  
+.bg-profile-card {
+  background-image: url('https://assets.ccbp.in/frontend/react-js/profile-bg.png');
+  background-size: cover;
 }
 
 .jobs-inputEl {
@@ -36,4 +35,16 @@
 }
 .ul-jobs-cardList {
   list-style: none;
+}
+
+.sidebar-container {
+  position: sticky;
+  top: 80px;
+  height: calc(100vh - 80px);
+  overflow-y: auto; 
+}
+
+
+.sidebar-container::-webkit-scrollbar {
+  display: none;
 }

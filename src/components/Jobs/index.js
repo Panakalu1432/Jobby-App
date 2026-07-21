@@ -1,7 +1,6 @@
 import {BsSearch} from 'react-icons/bs'
 import React, {Component} from 'react'
 import Loader from 'react-loader-spinner'
-
 import {Redirect} from 'react-router-dom'
 import Cookies from 'js-cookie'
 import JobItemDetails from '../JobItemDetails'
@@ -10,41 +9,26 @@ import './index.css'
 import Header from '../Header'
 
 const employmentTypesList = [
-  {
-    label: 'Full Time',
-    employmentTypeId: 'FULLTIME',
-  },
-  {
-    label: 'Part Time',
-    employmentTypeId: 'PARTTIME',
-  },
-  {
-    label: 'Freelance',
-    employmentTypeId: 'FREELANCE',
-  },
-  {
-    label: 'Internship',
-    employmentTypeId: 'INTERNSHIP',
-  },
+  {label: 'Full Time', employmentTypeId: 'FULLTIME'},
+  {label: 'Part Time', employmentTypeId: 'PARTTIME'},
+  {label: 'Freelance', employmentTypeId: 'FREELANCE'},
+  {label: 'Internship', employmentTypeId: 'INTERNSHIP'},
 ]
 
 const salaryRangesList = [
-  {
-    salaryRangeId: '1000000',
-    label: '10 LPA and above',
-  },
-  {
-    salaryRangeId: '2000000',
-    label: '20 LPA and above',
-  },
-  {
-    salaryRangeId: '3000000',
-    label: '30 LPA and above',
-  },
-  {
-    salaryRangeId: '4000000',
-    label: '40 LPA and above',
-  },
+  {salaryRangeId: '1000000', label: '10 LPA and above'},
+  {salaryRangeId: '2000000', label: '20 LPA and above'},
+  {salaryRangeId: '3000000', label: '30 LPA and above'},
+  {salaryRangeId: '4000000', label: '40 LPA and above'},
+]
+
+// NEW: Added Locations List
+const locationsList = [
+  {label: 'Hyderabad', locationId: 'HYDERABAD'},
+  {label: 'Bangalore', locationId: 'BANGALORE'},
+  {label: 'Chennai', locationId: 'CHENNAI'},
+  {label: 'Delhi', locationId: 'DELHI'},
+  {label: 'Mumbai', locationId: 'MUMBAI'},
 ]
 
 const apiStatus = {
@@ -70,6 +54,7 @@ class Jobs extends Component {
     jobSearchInput: '',
     employmentType: [],
     sortSalary: '',
+    locations: [], // NEW: Track selected locations
     searchFailure: false,
   }
 
@@ -78,13 +63,13 @@ class Jobs extends Component {
     this.getJobDetailsOf()
   }
 
-  // getJobDetailsOf
   getJobDetailsOf = async () => {
     const {
       profileDetails,
       jobSearchInput,
       employmentType,
       sortSalary,
+      locations,
     } = this.state
     this.setState({jobsStatus: apiJobsListStatus.inProcess})
 
@@ -96,12 +81,13 @@ class Jobs extends Component {
       },
     }
 
+    // Backend query for employment type and salary
     const url = `https://apis.ccbp.in/jobs?employment_type=${employmentType}&minimum_package=${sortSalary}&search=${jobSearchInput}`
 
     const response = await fetch(url, options)
     const data = await response.json()
 
-    const formattedJobsData = await data.jobs.map(each => ({
+    let formattedJobsData = data.jobs.map(each => ({
       companyLogoUrl: each.company_logo_url,
       employmentType: each.employment_type,
       jobDescription: each.job_description,
@@ -111,27 +97,34 @@ class Jobs extends Component {
       id: each.id,
       title: each.title,
     }))
-    console.log(formattedJobsData)
+
+    // NEW: Frontend filtering for combined Location Logic
+    if (locations.length > 0) {
+      formattedJobsData = formattedJobsData.filter(job =>
+        locations.some(loc =>
+          job.location.toLowerCase().includes(loc.toLowerCase()),
+        ),
+      )
+    }
 
     if (formattedJobsData.length !== 0) {
       if (response.ok) {
         this.setState({
           jobsList: formattedJobsData,
           jobsStatus: apiJobsListStatus.success,
+          searchFailure: false,
         })
       } else {
         this.setState({jobsStatus: apiJobsListStatus.failure})
       }
     } else {
-      this.setState(
-        {searchFailure: true, jobsStatus: apiJobsListStatus.intial},
-        this.jobDetailsSuccessView,
-      )
+      this.setState({
+        searchFailure: true,
+        jobsStatus: apiJobsListStatus.intial,
+      })
     }
   }
 
-  // companyLogoUrl,employmentType,jobDescription,packagePerAnnum,location, rating , id, title
-  // getProfileDetails
   getProfileDetails = async () => {
     this.setState({status: apiStatus.inProcess})
 
@@ -144,21 +137,19 @@ class Jobs extends Component {
     }
     const response = await fetch(url, options)
     const data = await response.json()
-    console.log(data)
-    const formattedData = await {
-      name: data.profile_details.name,
-      profileImageUrl: data.profile_details.profile_image_url,
-      shortBio: data.profile_details.short_bio,
-    }
 
     if (response.ok) {
+      const formattedData = {
+        name: data.profile_details.name,
+        profileImageUrl: data.profile_details.profile_image_url,
+        shortBio: data.profile_details.short_bio,
+      }
       this.setState({status: apiStatus.success, profileDetails: formattedData})
     } else {
       this.setState({status: apiStatus.failure})
     }
   }
 
-  // getCheckedValue
   getCheckedValue = event => {
     this.setState(
       prev => ({
@@ -170,43 +161,45 @@ class Jobs extends Component {
     )
   }
 
-  // getChangeSortedvalue
+  // NEW: Location Checkbox Handler
+  getLocationValue = event => {
+    this.setState(
+      prev => ({
+        locations: prev.locations.includes(event.target.value)
+          ? prev.locations.filter(loc => loc !== event.target.value)
+          : [...prev.locations, event.target.value],
+      }),
+      this.getJobDetailsOf,
+    )
+  }
+
   getChangeSortedvalue = event => {
     this.setState({sortSalary: event.target.value}, this.getJobDetailsOf)
   }
 
-  // sortingSalary
+  sortingSalary = () => (
+    <>
+      <h1>Salary Range</h1>
+      <ul className="ul-jobs-cardList">
+        {salaryRangesList.map(each => (
+          <li key={each.salaryRangeId}>
+            <input
+              type="radio"
+              id={`input ${each.salaryRangeId}`}
+              name="sortSalary"
+              value={each.salaryRangeId}
+              onChange={this.getChangeSortedvalue}
+            />
+            <label htmlFor={`input ${each.salaryRangeId}`}>{each.label}</label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
 
-  sortingSalary = () => {
-    const {sortSalary} = this.state
-    return (
-      <>
-        <h1>Salary Range</h1>
-        <ul>
-          {salaryRangesList.map(each => (
-            <li key={each.salaryRangeId}>
-              <input
-                type="radio"
-                id={`input ${each.salaryRangeId}`}
-                name="sortSalary"
-                value={each.salaryRangeId}
-                onChange={this.getChangeSortedvalue}
-              />
-              <label htmlFor={`input ${each.salaryRangeId}`}>
-                {each.label}
-              </label>
-            </li>
-          ))}
-        </ul>
-      </>
-    )
-  }
-
-  // sortingWorkTime
   sortingWorkTime = () => (
     <>
-      <h1>Type Of Employement</h1>
-
+      <h1>Type Of Employment</h1>
       <ul className="ul-jobs-cardList">
         {employmentTypesList.map(each => (
           <li key={each.employmentTypeId}>
@@ -224,7 +217,26 @@ class Jobs extends Component {
     </>
   )
 
-  // profileView
+  // NEW: Location sorting UI
+  sortingLocations = () => (
+    <>
+      <h1>Locations</h1>
+      <ul className="ul-jobs-cardList">
+        {locationsList.map(each => (
+          <li key={each.locationId}>
+            <label>
+              <input
+                type="checkbox"
+                value={each.label} // Value uses the label for string matching
+                onChange={this.getLocationValue}
+              />{' '}
+              {each.label}
+            </label>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
 
   profileView = profileDetail => (
     <div className="bg-profile-card">
@@ -234,35 +246,34 @@ class Jobs extends Component {
     </div>
   )
 
-  // jobSearchInput
-
   jobSearchInput = event => {
     this.setState({jobSearchInput: event.target.value}, this.getJobDetailsOf)
   }
 
   retryBtn = () => {
     this.setState(
-      {searchInput: '', jobsStatus: apiStatus.inProcess},
-      this.getProfileDetails,
+      {
+        jobSearchInput: '',
+        jobsStatus: apiStatus.inProcess,
+        searchFailure: false,
+      },
+      this.getJobDetailsOf,
     )
   }
 
   searchFailureOf = () => (
-    <>
-      <div>
-        <img
-          src="https://assets.ccbp.in/frontend/react-js/no-jobs-img.png"
-          alt="no jobs"
-        />
-        <h1>No Jobs Found</h1>
-        <p>We could not find any jobs. Try other filters</p>
-        <button type="button" onClick={this.retryBtn}>
-          Retry
-        </button>
-      </div>
-    </>
+    <div>
+      <img
+        src="https://assets.ccbp.in/frontend/react-js/no-jobs-img.png"
+        alt="no jobs"
+      />
+      <h1>No Jobs Found</h1>
+      <p>We could not find any jobs. Try other filters.</p>
+      <button type="button" onClick={this.retryBtn}>
+        Retry
+      </button>
+    </div>
   )
-  // jobDetailsSuccessView
 
   jobDetailsSuccessView = jobsList => {
     const {searchFailure} = this.state
@@ -285,65 +296,13 @@ class Jobs extends Component {
     )
   }
 
-  // getSuccessfulView
-  getSuccessfulView = () => {
-    const {
-      profileDetails,
-      status,
-      searchInput,
-      jobsList,
-      sortSalary,
-    } = this.state
-
-    return (
-      <>
-        <Header />
-        <div className="bg-successful-container">
-          <div>
-            {this.profileView(profileDetails)}
-            <hr />
-            <div>
-              {this.sortingWorkTime()}
-              <hr />
-              {this.sortingSalary()}
-            </div>
-          </div>
-          <div className="jobs-apl-card">
-            <div className="jobDel-profile-rating">
-              <input
-                type="search"
-                value={searchInput}
-                onChange={this.jobSearchInput}
-                className="jobs-inputEl"
-                placeholder="Search"
-              />
-              <button
-                type="button"
-                className="searchIcon"
-                data-testid="searchButton"
-              >
-                <BsSearch />
-              </button>
-            </div>
-
-            <ul className="ul-jobs-cardList" />
-          </div>
-        </div>
-      </>
-    )
-  }
-
   progressView = () => (
     <div className="loader-container" data-testid="loader">
       <Loader type="ThreeDots" color="#ffffff" height="50" width="50" />
     </div>
   )
 
-  failureViews = () => (
-    <>
-      <FailureView />
-    </>
-  )
+  failureViews = () => <FailureView />
 
   profileFailureViews = () => (
     <div>
@@ -378,38 +337,37 @@ class Jobs extends Component {
         return this.failureViews()
       case apiStatus.success:
         return this.jobDetailsSuccessView(jobsList)
+      default:
+        return null // FIXED: Compilation Error resolved here
     }
   }
 
   render() {
-    const {
-      profileDetails,
-      status,
-      employmentType,
-      searchInput,
-      sortSalary,
-    } = this.state
-    console.log(employmentType)
-    console.log(sortSalary)
+    const {searchInput} = this.state
     const token = Cookies.get('jwt_token')
 
     if (token === undefined) {
       return <Redirect to="/login" />
     }
+
     return (
       <>
         <Header />
         <div className="bg-successful-container">
-          <div>
+          {/* NEW: Wrapped Sidebar elements in a class for sticky behavior */}
+          <div className="sidebar-container">
             {this.successfullProfiltState()}
             <hr />
             <div>
               {this.sortingWorkTime()}
               <hr />
               {this.sortingSalary()}
+              <hr />
+              {/* NEW: Appended sorting Locations below Salary */}
+              {this.sortingLocations()}
             </div>
           </div>
-          <div>
+          <div className="jobs-apl-card">
             <div className="jobDel-profile-rating">
               <input
                 type="search"
